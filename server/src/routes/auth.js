@@ -1,12 +1,19 @@
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { rateLimit } from 'express-rate-limit';
 import User from '../models/User.js';
 import requireAuth from '../middleware/requireAuth.js';
 
 const router = Router();
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: { error: 'Too many attempts. Try again in 15 minutes' },
+});
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -21,7 +28,7 @@ function setLoginCookie(res, user) {
   });
 }
 
-router.post('/register', async (req, res) => {
+router.post('/register', loginLimiter , async (req, res) => {
   const { name, email, password } = req.body ?? {};
 
   if (!isText(name) || !isText(email) || !isText(password)) {
@@ -47,7 +54,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body ?? {};
 
   if (!isText(email) || !isText(password)) {
