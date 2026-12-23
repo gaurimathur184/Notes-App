@@ -28,8 +28,18 @@ router.param('id', (req, res, next, id) => {
   next();
 });
 
+// Makes characters like . * ( mean themselves instead of regex commands
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 router.get('/', async (req, res) => {
-  const notes = await Note.find({ user: req.userId }).sort({ updatedAt: -1 });
+  const { search } = req.query;
+  const filter = { user: req.userId };
+
+  if (typeof search === 'string' && search.trim() !== '') {
+    filter.title = { $regex: escapeRegex(search.trim()), $options: 'i' };
+  }
+
+  const notes = await Note.find(filter).sort({ updatedAt: -1 });
   res.json(notes);
 });
 
