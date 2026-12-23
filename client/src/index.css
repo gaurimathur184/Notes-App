@@ -35,6 +35,7 @@ form {
 }
 
 input,
+textarea,
 button {
   width: 100%;
   padding: 12px;
@@ -42,7 +43,8 @@ button {
   border-radius: 8px;
 }
 
-input {
+input,
+textarea {
   border: 1px solid #9aa5b1;
 }
 
@@ -64,4 +66,80 @@ button:disabled {
 
 .loading {
   text-align: center;
+}
+
+.notes {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.notes header,
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.notes header {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.notes header h1 {
+  margin: 0;
+  min-width: 0;
+}
+
+.notes header button,
+.actions button {
+  width: auto;
+  padding: 8px 16px;
+  flex-shrink: 0;
+}
+
+.notes ul {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  padding: 16px;
+  background: white;
+  border: 1px solid #d9dfe5;
+  border-radius: 12px;
+}
+
+.note h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+/* Long words wrap instead of making the page scroll sideways */
+.notes h1,
+.note h2,
+.content {
+  overflow-wrap: anywhere;
+}
+
+/* Keeps the line breaks you typed */
+.content {
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button.secondary {
+  color: #1f2933;
+  background: #e4e9ee;
+}
+
+button.danger {
+  color: #b42318;
+  background: #fdecea;
 }
