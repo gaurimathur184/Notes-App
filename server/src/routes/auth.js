@@ -2,6 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import requireAuth from '../middleware/requireAuth.js';
 
 const router = Router();
 
@@ -62,6 +63,25 @@ router.post('/login', async (req, res) => {
 
   setLoginCookie(res, user);
   res.json({ id: user._id, name: user.name, email: user.email });
+});
+
+router.get('/me', requireAuth, async (req, res) => {
+  const user = await User.findById(req.userId);
+
+  if (!user) {
+    return res.status(401).json({ error: 'Please log in' });
+  }
+
+  res.json({ id: user._id, name: user.name, email: user.email });
+});
+
+router.post('/logout', (req, res) => {
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  });
+  res.status(204).end();
 });
 
 export default router;
