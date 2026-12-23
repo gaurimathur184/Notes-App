@@ -10,10 +10,11 @@ app.use(express.json());
 app.use(cookieParser());
 app.use('/api/auth', authRoutes);
 app.use('/api/notes', notesRoutes);
-app.use(errorHandler); 
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
+
+app.use(errorHandler); 
 
 export default app;

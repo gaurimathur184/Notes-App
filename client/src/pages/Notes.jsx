@@ -10,20 +10,36 @@ export default function Notes() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState('');
   const [editingId, setEditingId] = useState(null);
+  const [search, setSearch] = useState('');
 
-  // Load the notes once, when the page opens
+  // Load the notes when the page opens, and again when the search changes
   useEffect(() => {
-    api
-      .getNotes()
-      .then(setNotes)
-      .catch((err) => {
+    let ignore = false;
+
+    const timer = setTimeout(async () => {
+      try {
+        const found = await api.getNotes(search);
+        if (ignore) return;
+        setNotes(found);
+        setLoadFailed(false);
+        setError('');
+      } catch (err) {
+        if (ignore) return;
         if (err.status === 401) return sessionExpired();
         setLoadFailed(true);
         setError(err.message);
-      })
-      .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on opening
-  }, []);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }, search ? 300 : 0);
+
+    // Runs before the next search: stop the old timer and ignore old answers
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when search changes
+  }, [search]);
 
   // If the login has expired, go to the login page. Otherwise pass the error on.
   function checkLogin(err) {
@@ -34,6 +50,7 @@ export default function Notes() {
   async function handleCreate(details) {
     const note = await api.createNote(details).catch(checkLogin);
     setNotes((current) => [note, ...current]);
+    setSearch(''); // show all notes, so the new one is visible
   }
 
   async function handleUpdate(id, details) {
@@ -74,10 +91,19 @@ export default function Notes() {
 
       <NoteForm onSave={handleCreate} />
 
+      <input
+        className="search"
+        type="search"
+        aria-label="Search notes by title"
+        placeholder="Search notes by title"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+
       {error && <p className="error" role="alert">{error}</p>}
       {loading && <p>Loading your notes...</p>}
       {!loading && !loadFailed && notes.length === 0 && (
-        <p>No notes yet. Write your first one above.</p>
+        <p>{search ? 'No notes match your search.' : 'No notes yet. Write your first one above.'}</p>
       )}
 
       <ul>

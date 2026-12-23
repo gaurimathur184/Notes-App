@@ -143,3 +143,12 @@ button.danger {
   color: #b42318;
   background: #fdecea;
 }
+
+.search {
+  margin-top: 16px;
+}
+
+/* Big enough to tap easily with a thumb */
+button {
+  min-height: 44px;
+}

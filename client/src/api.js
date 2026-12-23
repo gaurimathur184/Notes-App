@@ -27,7 +27,8 @@ export const register = (details) =>
 
 export const logout = () => request('/auth/logout', { method: 'POST' });
 
-export const getNotes = () => request('/notes');
+export const getNotes = (search = '') =>
+  request(`/notes?search=${encodeURIComponent(search)}`);
 
 export const createNote = (note) =>
   request('/notes', { method: 'POST', body: JSON.stringify(note) });
