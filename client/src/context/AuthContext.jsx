@@ -24,9 +24,11 @@ export function AuthProvider({ children }) {
     await api.logout();
     setUser(null);
   };
+  // The server says the login has expired, so forget the user here too
+  const sessionExpired = () => setUser(null);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, sessionExpired }}>
       {children}
     </AuthContext.Provider>
   );

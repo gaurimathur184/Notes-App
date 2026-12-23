@@ -9,7 +9,9 @@ async function request(path, options = {}) {
 
   // fetch does not throw on 401 or 500, so we check it ourselves
   if (!res.ok) {
-    throw new Error(data?.error ?? 'Something went wrong. Please try again.');
+    const error = new Error(data?.error ?? 'Something went wrong. Please try again.');
+    error.status = res.status;
+    throw error;
   }
 
   return data;
@@ -24,3 +26,13 @@ export const register = (details) =>
   request('/auth/register', { method: 'POST', body: JSON.stringify(details) });
 
 export const logout = () => request('/auth/logout', { method: 'POST' });
+
+export const getNotes = () => request('/notes');
+
+export const createNote = (note) =>
+  request('/notes', { method: 'POST', body: JSON.stringify(note) });
+
+export const updateNote = (id, note) =>
+  request(`/notes/${id}`, { method: 'PATCH', body: JSON.stringify(note) });
+
+export const deleteNote = (id) => request(`/notes/${id}`, { method: 'DELETE' });
