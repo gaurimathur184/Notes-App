@@ -9,6 +9,11 @@ if (!mongoUri) {
   process.exit(1);
 }
 
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing. Add it to server/.env');
+  process.exit(1);
+}
+
 try {
   await mongoose.connect(mongoUri);
   console.log('Connected to MongoDB');
